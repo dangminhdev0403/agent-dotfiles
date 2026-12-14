@@ -10,6 +10,15 @@ Activate for authorized implementation, bug fixing, refactoring, or remediation 
 4. **Silent, batch execution**: Group related implementation and test edits into one coherent batch, then run the smallest sufficient verification suite. Do not run full-repo builds, full lints, or unrelated suites unless the changed scope requires them.
 5. **Preserve protected boundaries**: Database migrations, destructive data changes, credentials, dependency/lockfile changes, production deployments, and git commit/push/merge retain their explicit authorization gates.
 
+## Runtime and Process Recovery
+
+- For applications with file watchers, coordinate shared runtime ownership before edits or checks. Finish related edits before collecting final runtime evidence. Associate evidence with the actual running candidate.
+- A hot reload, rebuild or restart during a check invalidates the affected observations. Wait for the app to settle and repeat only those checks.
+- For stream or background-process failures, trace source, relay, decoder, worker, application state and retry scheduling. Verify cleanup releases resources and locks, error states have bounded recovery, and explicit manual Stop remains respected.
+- Preserve saved configuration and acknowledged events across reconnects. Make any counter or tracking reset explicit in the intended behavior.
+- Report the observed duration and outcome of live checks. A successful exit alone does not prove uninterrupted media or successful recovery.
+- Follow existing project tests and local build checks. Distinguish regression simulations from a live network-interruption test and long-term reliability.
+
 ## Parallel Execution Contract
 
 - **Disjoint ownership**: When delegating or fanning out work across multiple agents/workers, assign cohesive flows or non-overlapping write fences—never two writers mutating the same file, build artifact, port, or test fixture concurrently.

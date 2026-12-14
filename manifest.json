@@ -40,6 +40,12 @@
         "source": "skills/agent-dotfiles-sync",
         "targets": ["shared", "antigravity", "codex"],
         "description": "Manage, update, pull, and auto-push agent rules, modes, skills, and tools via agent-dotfiles."
+      },
+      {
+        "id": "vietsage-camera",
+        "source": "skills/vietsage-camera",
+        "targets": ["shared", "antigravity", "codex"],
+        "description": "Agreed VietSage multi-region room-presence, vacant-room alert and reconnect workflow."
       }
     ],
     "tools": [

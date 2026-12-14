@@ -1,5 +1,7 @@
 # agent-dotfiles
 
+Các quy trình mới gồm trả lời ngắn gọn, kiểm tra runtime sau khi hoàn tất chỉnh sửa và skill `vietsage-camera` cho nhiều vùng phòng, lượt hiện diện, chống trùng và cảnh báo phòng Trống. Máy mới nhận các cập nhật khi pull/render. `agent-dotfiles push` kiểm tra đúng commit cuối cùng, kể cả sau rebase. `check` trả lỗi khi cấu hình máy bị lệch.
+
 Single source of truth để đồng bộ **global rules, modes (`CODE MODE`, `TEST MODE`, `SIÊU RÀ SOÁT MODE`), custom skills, local tools và manifest các skill kéo từ mạng** giữa nhiều máy (Windows / macOS / Linux) và nhiều AI runner (**Antigravity, Codex, Claude Code**).
 
 ## Kiến trúc 4 lớp (xem chi tiết tại `manifest.json`)

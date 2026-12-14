@@ -690,6 +690,24 @@ function cmdPush(flags) {
     }
   }
 
+  // Validate the final outgoing revision, including changes brought in by rebase.
+  renderAll();
+  const outgoing = runCmd("git", ["rev-parse", "HEAD"]).stdout.trim();
+  if (runCmd("git", ["status", "--porcelain"]).stdout.trim()) {
+    throw new Error("Outgoing revision has uncommitted changes; push pending.");
+  }
+  for (const args of [["--check", "scripts/sync.mjs"], ["--test", "tests/sync.test.mjs"]]) {
+    if (runCmd(process.execPath, args, { inherit: true }).status !== 0) {
+      throw new Error("Local validation failed; push pending.");
+    }
+  }
+  cmdCheck();
+  if (process.exitCode || runCmd("git", ["rev-parse", "HEAD"]).stdout.trim() !== outgoing ||
+      runCmd("git", ["status", "--porcelain"]).stdout.trim()) {
+    throw new Error("Outgoing revision verification failed; push pending.");
+  }
+  console.log(`Verified outgoing commit ${outgoing}.`);
+
   const push = runCmd("git", ["push", "-u", "origin", branch], { inherit: true });
   if (push.status !== 0) {
     throw new Error("git push failed.");
@@ -733,6 +751,7 @@ function cmdCheck() {
     console.log("  [OK] Machine targets are 100% in sync with agent-dotfiles.");
   } else {
     console.log(`  [WARN] ${drifted} target(s) drifted. Run 'agent-dotfiles render' to sync.`);
+    process.exitCode = 1;
   }
 }
 

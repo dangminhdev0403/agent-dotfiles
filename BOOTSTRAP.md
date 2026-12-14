@@ -1,5 +1,9 @@
 # BOOTSTRAP — 1-Prompt Setup & Sync Guide for AI Agents
 
+## Local validation
+
+This repository has no GitHub Actions jobs. Run `node --check scripts/sync.mjs`, `node --test tests/sync.test.mjs` and `agent-dotfiles check` after rendering. The push command runs these checks on the final committed revision after any rebase. A failure leaves the push pending. The fresh-machine test uses an isolated temporary home to verify runner instructions, mode generation, skill installation, drift detection and repair.
+
 > Read this file first whenever a user asks you to bootstrap a machine, sync rules/modes/skills, or run `update rule` from `agent-dotfiles`.
 
 ## What This Repository Manages (4 Clear Layers)
