@@ -1,0 +1,64 @@
+# BOOTSTRAP — 1-Prompt Setup & Sync Guide for AI Agents
+
+> Read this file first whenever a user asks you to bootstrap a machine, sync rules/modes/skills, or run `update rule` from `agent-dotfiles`.
+
+## What This Repository Manages (4 Clear Layers)
+
+Read `manifest.json` as the single source of truth:
+
+1. **LOCAL (`manifest.local`)** — Tracked directly in this repo:
+   - Custom skills (`skills/ci-failure-fix`, `skills/agent-dotfiles-sync`)
+   - Custom local CLI tools (`tools/local-ci-preflight`)
+   - Global rule modules (`rules/*.md`, using `{{HOME}}` / `{{SKILLS_DIR}}` / `{{REPO_DIR}}` placeholders — zero hardcoded usernames)
+2. **UPSTREAM (`manifest.upstream`)** — **NOT** vendored in Git; pulled from network/package managers:
+   - `graphify`, `agent-desktop`, `chrome-devtools-mcp`, `cli-anything`, `cli-hub-meta-skill`
+   - Detected automatically; installed/updated only when missing or when `--with-upstream` / `upstream` is run.
+3. **GENERATED (`manifest.generated`)** — Dynamically compiled per machine & OS:
+   - `~/.agents/skills/focused-execution/SKILL.md` + `references/*.md` (`CODE MODE`, `TEST MODE`, `SIÊU RÀ SOÁT MODE`, `database-first`, `audit-remediation`) assembled from `modes/*.md`
+   - Runner entrypoints: `~/.gemini/config/AGENTS.md` (Antigravity), `~/.codex/AGENTS.md` (Codex), and `~/.claude/CLAUDE.md` (managed block if `~/.claude` exists)
+   - Cross-platform CLI launchers in `~/.local/bin/`: `agent-dotfiles` and `local-ci-preflight`
+   - Machine-local pointer `~/.agent-dotfiles.json`
+4. **EXTERNAL APPS & SECRETS (`manifest.externalApps`, `manifest.forbiddenPatterns`, `.gitignore`)**:
+   - App-managed tools like `orca` (`orca-cli`, `orchestration`, `.orca/agent-hooks`) are NEVER committed; if installed on this machine, symlinks are preserved and hooks are left untouched.
+   - Credentials, OAuth tokens, `auth.json`, `mcp_config.json`, `config.toml`, SQLite DBs, and logs are strictly excluded and blocked by `sync.mjs push`.
+
+---
+
+## Step-by-Step Instructions for the AI Agent
+
+### Case 1: New Machine Bootstrap (1 Prompt)
+
+Run from the cloned `agent-dotfiles` directory:
+
+```bash
+node scripts/sync.mjs pull --with-upstream
+node scripts/sync.mjs install-autopull
+node scripts/sync.mjs doctor
+```
+
+Then report clearly to the user:
+- Which **Local** skills & tools were installed.
+- Which **Generated** files (`AGENTS.md`, `focused-execution` modes) were compiled for this machine's `$HOME`.
+- Which **Upstream** skills were already present, installed from network, or need manual plugin sign-in/install (e.g., Antigravity Plugins Manager).
+- Whether **auto-pull** is active and whether `~/.local/bin` is in `PATH`.
+
+### Case 2: Existing Machine — `update rule` / `sync rule`
+
+```bash
+agent-dotfiles pull
+```
+(Or `node <repoDir>/scripts/sync.mjs pull` if `agent-dotfiles` is not yet in `PATH`.)
+
+Add `--with-upstream` if the user also wants to fetch missing/updated network skills.
+
+### Case 3: After Editing Any Global Rule, Mode, or Custom Skill (Auto-Push)
+
+1. Edit ONLY files inside `<repoDir>` (`rules/`, `modes/`, `skills/`, `tools/`, `templates/`, `manifest.json`).
+2. Run:
+   ```bash
+   agent-dotfiles push -m "<concise summary of change>"
+   ```
+   This automatically:
+   - Scans for leaked secrets & hardcoded usernames (`C:/Users/...`, `/Users/...`, `/home/...`)
+   - Re-renders all local & generated targets on this machine
+   - Commits and pushes to `origin/master` so every other machine auto-pulls it!

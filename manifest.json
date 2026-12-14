@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "name": "agent-dotfiles",
+  "repository": "https://github.com/dangminhdev0403/agent-dotfiles.git",
+  "branch": "master",
+  "description": "Cross-machine source of truth for AI agent rules, modes (CODE MODE, TEST MODE, SIÊU RÀ SOÁT), custom skills, local CLI tools, and upstream skill manifests.",
+  "runners": {
+    "antigravity": {
+      "configDir": "{{HOME}}/.gemini/config",
+      "agentsFile": "{{HOME}}/.gemini/config/AGENTS.md",
+      "skillsDir": "{{HOME}}/.gemini/config/skills",
+      "pluginsDir": "{{HOME}}/.gemini/config/plugins"
+    },
+    "codex": {
+      "configDir": "{{HOME}}/.codex",
+      "agentsFile": "{{HOME}}/.codex/AGENTS.md",
+      "skillsDir": "{{HOME}}/.codex/skills"
+    },
+    "shared": {
+      "agentsDir": "{{HOME}}/.agents",
+      "skillsDir": "{{HOME}}/.agents/skills"
+    },
+    "claude": {
+      "configDir": "{{HOME}}/.claude",
+      "agentsFile": "{{HOME}}/.claude/CLAUDE.md",
+      "skillsDir": "{{HOME}}/.claude/skills",
+      "optional": true
+    }
+  },
+  "local": {
+    "skills": [
+      {
+        "id": "ci-failure-fix",
+        "source": "skills/ci-failure-fix",
+        "targets": ["shared", "antigravity", "codex"],
+        "description": "Diagnose and immediately fix scoped CI/CD failures (SIÊU RÀ SOÁT + CODE MODE)."
+      },
+      {
+        "id": "agent-dotfiles-sync",
+        "source": "skills/agent-dotfiles-sync",
+        "targets": ["shared", "antigravity", "codex"],
+        "description": "Manage, update, pull, and auto-push agent rules, modes, skills, and tools via agent-dotfiles."
+      }
+    ],
+    "tools": [
+      {
+        "id": "local-ci-preflight",
+        "source": "tools/local-ci-preflight",
+        "installDir": "{{HOME}}/.local/share/local-ci-preflight",
+        "binName": "local-ci-preflight",
+        "entry": "run.mjs",
+        "preserveDirs": ["logs", "passes", "state"],
+        "requires": ["node", "docker"],
+        "description": "Docker-based isolated commit preflight runner for GitHub Actions Linux CI jobs."
+      }
+    ]
+  },
+  "generated": {
+    "globalAgents": {
+      "template": "templates/global-agents.md.tmpl",
+      "rulesDir": "rules",
+      "targets": ["antigravity", "codex", "claude"]
+    },
+    "modes": {
+      "skillId": "focused-execution",
+      "targets": ["shared", "antigravity", "codex"],
+      "sources": {
+        "codeMode": "modes/code-mode.md",
+        "testMode": "modes/test-mode.md",
+        "strictAuditMode": "modes/sieu-ra-soat.md",
+        "databaseFirst": "modes/database-first.md",
+        "auditRemediation": "modes/audit-remediation.md"
+      }
+    }
+  },
+  "upstream": [
+    {
+      "id": "graphify",
+      "kind": "python-cli",
+      "source": "pypi:graphifyy",
+      "homepage": "https://pypi.org/project/graphifyy/",
+      "detect": {
+        "commands": ["graphify"],
+        "paths": ["{{HOME}}/.gemini/config/skills/graphify/SKILL.md"]
+      },
+      "install": {
+        "windows": "uv tool install graphifyy || pip install --user graphifyy",
+        "posix": "uv tool install graphifyy || pip3 install --user graphifyy"
+      },
+      "notes": "AST knowledge graph builder & MCP server (0-token AST indexing)."
+    },
+    {
+      "id": "agent-desktop",
+      "kind": "plugin",
+      "source": "https://github.com/vercel-labs/agent-desktop",
+      "detect": {
+        "paths": [
+          "{{HOME}}/.gemini/config/plugins/agent-desktop/plugin.json",
+          "{{HOME}}/.codex/skills/agent-desktop/SKILL.md"
+        ]
+      },
+      "install": {
+        "windows": "npx -y skills add vercel-labs/agent-desktop --yes",
+        "posix": "npx -y skills add vercel-labs/agent-desktop --yes"
+      },
+      "notes": "Native desktop UI Automation MCP + skills. Also installable via Antigravity Plugins Manager."
+    },
+    {
+      "id": "chrome-devtools-mcp",
+      "kind": "plugin",
+      "source": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "detect": {
+        "paths": [
+          "{{HOME}}/.gemini/config/plugins/chrome-devtools-plugin/plugin.json"
+        ]
+      },
+      "install": {
+        "windows": "npx -y chrome-devtools-mcp@latest --help",
+        "posix": "npx -y chrome-devtools-mcp@latest --help"
+      },
+      "notes": "Chrome DevTools MCP & debugging skills. Install plugin via Antigravity Plugins Manager."
+    },
+    {
+      "id": "cli-anything",
+      "kind": "git-skill",
+      "source": "https://github.com/HKUDS/CLI-Anything",
+      "detect": {
+        "paths": [
+          "{{HOME}}/.agents/skills/cli-anything/SKILL.md",
+          "{{HOME}}/.codex/skills/cli-anything/SKILL.md"
+        ]
+      },
+      "install": {
+        "windows": "npx -y skills add HKUDS/CLI-Anything --yes",
+        "posix": "npx -y skills add HKUDS/CLI-Anything --yes"
+      },
+      "notes": "Build stateful CLI harnesses for GUI apps. Never hard-vendor into agent-dotfiles."
+    },
+    {
+      "id": "cli-hub-meta-skill",
+      "kind": "python-cli",
+      "source": "pypi:cli-anything-hub",
+      "homepage": "https://github.com/HKUDS/CLI-Anything",
+      "detect": {
+        "commands": ["cli-hub"],
+        "paths": ["{{HOME}}/.agents/skills/cli-hub-meta-skill/SKILL.md"]
+      },
+      "install": {
+        "windows": "pip install --user cli-anything-hub",
+        "posix": "pip3 install --user cli-anything-hub"
+      },
+      "notes": "Discover and install agent-native CLIs from CLI-Hub."
+    }
+  ],
+  "externalApps": [
+    {
+      "id": "orca",
+      "description": "Orca desktop/CLI orchestrator — managed by the Orca app itself (never committed to Git).",
+      "detectPath": "{{HOME}}/.orca",
+      "linkSkills": [
+        {
+          "name": "orca-cli",
+          "source": "{{HOME}}/.agents/skills/orca-cli",
+          "targetRunners": ["antigravity"]
+        },
+        {
+          "name": "orchestration",
+          "source": "{{HOME}}/.agents/skills/orchestration",
+          "targetRunners": ["antigravity"]
+        }
+      ],
+      "preserveHooks": [
+        "{{HOME}}/.gemini/config/hooks.json",
+        "{{HOME}}/.codex/hooks.json"
+      ]
+    }
+  ],
+  "forbiddenPatterns": [
+    "ghp_[A-Za-z0-9]{20,}",
+    "github_pat_[A-Za-z0-9_]{20,}",
+    "sk-[A-Za-z0-9]{20,}",
+    "AKIA[0-9A-Z]{16}",
+    "AIza[0-9A-Za-z\\-_]{30,}",
+    "-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"
+  ]
+}

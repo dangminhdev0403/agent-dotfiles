@@ -1,0 +1,12 @@
+{
+  "_comment": "Template only — NEVER commit real API keys or tokens into agent-dotfiles. Copy relevant entries into your local machine's MCP config and fill secrets locally.",
+  "mcpServers": {
+    "example-local-server": {
+      "command": "npx",
+      "args": ["-y", "example-mcp-server"],
+      "env": {
+        "API_TOKEN": "${REPLACE_WITH_LOCAL_SECRET}"
+      }
+    }
+  }
+}
