@@ -18,8 +18,8 @@ test('fresh machine installs portable rules and skills and detects drift', () =>
     for (const entry of ['scripts', 'rules', 'modes', 'skills', 'tools', 'templates', 'manifest.json']) {
       cpSync(path.join(source, entry), path.join(checkout, entry), { recursive: true });
     }
-    const invoke = (command) => spawnSync(process.execPath,
-      [path.join(checkout, 'scripts', 'sync.mjs'), command], {
+    const invoke = (...args) => spawnSync(process.execPath,
+      [path.join(checkout, 'scripts', 'sync.mjs'), ...args], {
         cwd: checkout,
         env: { ...process.env, HOME: home, USERPROFILE: home },
         encoding: 'utf8', timeout: 60000, windowsHide: true,
@@ -42,6 +42,20 @@ test('fresh machine installs portable rules and skills and detects drift', () =>
     let result = invoke('check');
     assert.equal(result.status, 0, result.stdout + result.stderr);
     assert.ok(result.stdout.includes('100% in sync'));
+    for (const id of ['bigquery-basics', 'bigquery-ai-ml']) {
+      const cfg = ['upstream', '--only', id, '--dry-run'];
+      for (const runner of ['.agents', '.gemini/config']) {
+        const preview = invoke(...cfg);
+        assert.equal(preview.status, 0, preview.stdout + preview.stderr);
+        assert.match(preview.stdout, /would run: .*--global --agent codex antigravity/);
+        const skillDir = path.join(home, runner, 'skills', id);
+        mkdirSync(skillDir, { recursive: true });
+        writeFileSync(path.join(skillDir, 'SKILL.md'), '# Test skill');
+      }
+      const installed = invoke(...cfg);
+      assert.equal(installed.status, 0, installed.stdout + installed.stderr);
+      assert.match(installed.stdout, /already installed/);
+    }
     writeFileSync(path.join(home, '.codex/AGENTS.md'), 'stale local instructions');
     result = invoke('check');
     assert.notEqual(result.status, 0, 'drift must fail verification');

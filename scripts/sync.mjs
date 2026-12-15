@@ -448,11 +448,13 @@ function renderAll({ dryRun = false, quiet = false } = {}) {
 function detectUpstreamItem(item) {
   const byCmd = (item.detect?.commands ?? []).some((c) => commandExists(c));
   const byPath = (item.detect?.paths ?? []).some((p) => existsSync(resolvePath(p)));
+  const requiredPaths = item.detect?.allPaths ?? [];
+  const allPathsExist = requiredPaths.length > 0 && requiredPaths.every((p) => existsSync(resolvePath(p)));
   return {
     id: item.id,
     kind: item.kind,
     source: item.source,
-    installed: byCmd || byPath,
+    installed: byCmd || byPath || allPathsExist,
     installCmd: IS_WIN ? item.install?.windows : item.install?.posix,
     notes: item.notes,
   };

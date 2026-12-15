@@ -156,6 +156,40 @@
         "posix": "pip3 install --user cli-anything-hub"
       },
       "notes": "Discover and install agent-native CLIs from CLI-Hub."
+    },
+    {
+      "id": "bigquery-basics",
+      "kind": "git-skill",
+      "source": "https://github.com/google/skills/tree/main/skills/cloud/bigquery-basics",
+      "homepage": "https://docs.cloud.google.com/bigquery/docs/agent-skills-overview",
+      "detect": {
+        "allPaths": [
+          "{{HOME}}/.agents/skills/bigquery-basics/SKILL.md",
+          "{{HOME}}/.gemini/config/skills/bigquery-basics/SKILL.md"
+        ]
+      },
+      "install": {
+        "windows": "npx -y skills add google/skills --skill bigquery-basics --global --agent codex antigravity --yes",
+        "posix": "npx -y skills add google/skills --skill bigquery-basics --global --agent codex antigravity --yes"
+      },
+      "notes": "BigQuery SQL, datasets, tables, and query jobs."
+    },
+    {
+      "id": "bigquery-ai-ml",
+      "kind": "git-skill",
+      "source": "https://github.com/google/skills/tree/main/skills/cloud/bigquery-ai-ml",
+      "homepage": "https://docs.cloud.google.com/bigquery/docs/agent-skills-overview",
+      "detect": {
+        "allPaths": [
+          "{{HOME}}/.agents/skills/bigquery-ai-ml/SKILL.md",
+          "{{HOME}}/.gemini/config/skills/bigquery-ai-ml/SKILL.md"
+        ]
+      },
+      "install": {
+        "windows": "npx -y skills add google/skills --skill bigquery-ai-ml --global --agent codex antigravity --yes",
+        "posix": "npx -y skills add google/skills --skill bigquery-ai-ml --global --agent codex antigravity --yes"
+      },
+      "notes": "BigQuery ML, AI functions, forecasting, and analytics."
     }
   ],
   "externalApps": [
