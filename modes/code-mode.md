@@ -21,8 +21,9 @@ Activate for authorized implementation, bug fixing, refactoring, or remediation 
 
 ## Parallel Execution Contract
 
+- **Check dependencies first**: Identify shared decisions, interfaces and resources before assigning work. Give each shared change one owner. Agree on the minimum interface needed for parallel work, or sequence only the steps that depend on it. Start unrelated work immediately.
 - **Disjoint ownership**: When delegating or fanning out work across multiple agents/workers, assign cohesive flows or non-overlapping write fences—never two writers mutating the same file, build artifact, port, or test fixture concurrently.
-- **Concise task briefs**: Every delegated worker receives exact scope, write boundaries, expected invariants, and verification commands.
+- **Concise task briefs**: Give each worker a concrete outcome, inputs, write boundaries, expected invariants, verification commands and the result to hand back. If an input changes, notify affected workers and recheck dependent results.
 - **Host integration**: The coordinating agent verifies real returned evidence, deduplicates root causes, and runs cross-cutting checks without repeating the worker's already-valid investigation.
 - **Solo fallback**: For small, localized fixes where delegation overhead exceeds benefit, execute directly and batch independent read/check calls in parallel.
 
