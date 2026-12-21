@@ -40,6 +40,14 @@ node scripts/sync.mjs install-autopull
 node scripts/sync.mjs doctor
 ```
 
+### Tiếp tục dự án trên máy mới
+
+Nếu prompt có tên repo và nhánh đang làm, clone repo vào workspace hoặc fetch bản clone sẵn có, rồi checkout nhánh đã yêu cầu và thiết lập upstream tương ứng. Kiểm tra commit trên máy mới trùng với nhánh trên GitHub. Đọc `AGENTS.md` của dự án để nạp quy trình riêng của repo.
+
+Máy mới cần Git, Node.js và quyền truy cập các repo. Đăng nhập GitHub khi được yêu cầu. Khôi phục biến môi trường, thông tin đăng nhập và dữ liệu cục bộ từ nguồn lưu riêng của bạn.
+
+### Báo cáo sau khi đồng bộ
+
 Then report clearly to the user:
 - Which **Local** skills & tools were installed.
 - Which **Generated** files (`AGENTS.md`, `focused-execution` modes) were compiled for this machine's `$HOME`.
