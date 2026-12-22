@@ -39,6 +39,11 @@ test('fresh machine installs portable rules and skills and detects drift', () =>
       assert.ok(existsSync(skill));
       assert.ok(readFileSync(skill, 'utf8').includes('one second'));
     }
+    const sepaySkill = path.join(home, '.agents/skills/sepay/SKILL.md');
+    assert.ok(existsSync(sepaySkill));
+    assert.ok(readFileSync(sepaySkill, 'utf8').includes('name: sepay'));
+    assert.ok(existsSync(path.join(home, '.gemini/config/skills/sepay/SKILL.md')));
+    assert.ok(existsSync(path.join(home, '.codex/skills/sepay/SKILL.md')));
     let result = invoke('check');
     assert.equal(result.status, 0, result.stdout + result.stderr);
     assert.ok(result.stdout.includes('100% in sync'));

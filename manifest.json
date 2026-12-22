@@ -46,6 +46,12 @@
         "source": "skills/vietsage-camera",
         "targets": ["shared", "antigravity", "codex"],
         "description": "Agreed VietSage multi-region room-presence, vacant-room alert and reconnect workflow."
+      },
+      {
+        "id": "sepay",
+        "source": "skills/sepay",
+        "targets": ["shared", "antigravity", "codex", "claude"],
+        "description": "SePay payments, webhooks, VietQR, reconciliation, invoices and secure integration guidance."
       }
     ],
     "tools": [

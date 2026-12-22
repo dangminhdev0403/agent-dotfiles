@@ -9,3 +9,4 @@ Global agent rules, modes (`CODE MODE`, `TEST MODE`, `SIÊU RÀ SOÁT MODE`), cu
 - **Focused execution modes**: Shared `CODE MODE`, `TEST MODE`, `SIÊU RÀ SOÁT MODE`, and `database-first` profiles live at `{{SKILLS_DIR}}/focused-execution/SKILL.md` (auto-generated from `{{REPO_DIR}}/modes/`).
 
 - **VietSage camera work**: For camera regions, room mapping, presence counting, vacant-room alerts or station reconnects in VietSage, load `{{SKILLS_DIR}}/vietsage-camera/SKILL.md`. Apply its project-specific rules only to VietSage camera tasks.
+- **SePay work**: For SePay payments, bank transfers, webhooks, VietQR, reconciliation, e-invoices, refunds, or SePay integrations, load `{{SKILLS_DIR}}/sepay/SKILL.md` before reasoning or using SePay tools. Keep its security and production-money rules in force.

@@ -11,7 +11,7 @@ This repository has no GitHub Actions jobs. Run `node --check scripts/sync.mjs`,
 Read `manifest.json` as the single source of truth:
 
 1. **LOCAL (`manifest.local`)** — Tracked directly in this repo:
-   - Custom skills (`skills/ci-failure-fix`, `skills/agent-dotfiles-sync`)
+   - Custom skills (`skills/ci-failure-fix`, `skills/agent-dotfiles-sync`, `skills/vietsage-camera`, `skills/sepay`)
    - Custom local CLI tools (`tools/local-ci-preflight`)
    - Global rule modules (`rules/*.md`, using `{{HOME}}` / `{{SKILLS_DIR}}` / `{{REPO_DIR}}` placeholders — zero hardcoded usernames)
 2. **UPSTREAM (`manifest.upstream`)** — **NOT** vendored in Git; pulled from network/package managers:

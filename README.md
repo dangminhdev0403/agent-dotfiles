@@ -6,7 +6,7 @@ Single source of truth để đồng bộ **global rules, modes (`CODE MODE`, `T
 
 ## Kiến trúc 4 lớp (xem chi tiết tại `manifest.json`)
 
-- **Local (Lưu trong Git)**: `rules/*.md`, `skills/` (chỉ skill tự viết như `ci-failure-fix`, `agent-dotfiles-sync`), `tools/local-ci-preflight` (chỉ source + Dockerfile).
+- **Local (Lưu trong Git)**: `rules/*.md`, `skills/` (`ci-failure-fix`, `agent-dotfiles-sync`, `vietsage-camera`, `sepay`), `tools/local-ci-preflight` (chỉ source + Dockerfile).
 - **Upstream (Kéo từ mạng, KHÔNG copy cứng vào Git)**: `graphify`, `agent-desktop`, `chrome-devtools-mcp`, `cli-anything`, `cli-hub-meta-skill`, `bigquery-basics`, `bigquery-ai-ml`. Hai skill BigQuery được cài global cho Codex và Antigravity khi chạy `agent-dotfiles pull --with-upstream`.
 - **Generated (Tự sinh theo máy & `$HOME`)**:
   - `focused-execution` skill (`CODE MODE`, `TEST MODE`, `SIÊU RÀ SOÁT`, `database-first`, `audit-remediation`) tổng hợp từ `modes/*.md`
