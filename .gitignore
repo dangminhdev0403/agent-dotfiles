@@ -29,3 +29,7 @@ config.toml
 Thumbs.db
 desktop.ini
 node_modules/
+
+# Upstream skill installer cache (never vendor into agent-dotfiles)
+.agents/
+skills-lock.json
