@@ -29,6 +29,7 @@ const BIN_DIR = path.join(HOME, ".local", "bin");
 const POINTER_FILE = path.join(HOME, ".agent-dotfiles.json");
 const AUTOPULL_LOG = path.join(STATE_DIR, "autopull.log");
 const AUTOPULL_LOCK = path.join(STATE_DIR, "autopull.lock");
+const PROJECT_REGISTRY = path.join(STATE_DIR, "projects.json");
 const WIN_TASK_NAME = "AgentDotfilesAutoPull";
 
 const MANIFEST_PATH = path.join(REPO_DIR, "manifest.json");
@@ -607,6 +608,66 @@ function cmdPull(flags) {
   }
 }
 
+function projectRules(projectDir) {
+  const agentsPath = path.join(projectDir, ".agents", "AGENTS.md");
+  const rulesDir = path.join(projectDir, ".agents", "rules");
+  const rules = [];
+  if (existsSync(agentsPath)) rules.push(".agents/AGENTS.md");
+  if (existsSync(rulesDir)) {
+    for (const entry of readdirSync(rulesDir, { withFileTypes: true })) {
+      if (entry.isFile() && entry.name.endsWith(".md")) rules.push(`.agents/rules/${entry.name}`);
+    }
+  }
+  return rules.sort();
+}
+
+function registerProject(projectArg) {
+  if (!projectArg) throw new Error("Thiếu --project <đường-dẫn-repo>. Không tự đoán workspace.");
+  const projectDir = path.resolve(projectArg);
+  if (!existsSync(projectDir) || !lstatSync(projectDir).isDirectory()) {
+    throw new Error(`Không tìm thấy project repo: ${projectDir}. Hãy clone project trước rồi chạy lại bootstrap.`);
+  }
+  const gitDir = path.join(projectDir, ".git");
+  if (!existsSync(gitDir)) throw new Error(`Project không phải Git checkout: ${projectDir}`);
+  const remote = runCmd("git", ["remote", "get-url", "origin"], { cwd: projectDir });
+  const branch = runCmd("git", ["branch", "--show-current"], { cwd: projectDir });
+  const envFiles = readdirSync(projectDir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && /^\.env(?:\.|$)/.test(entry.name))
+    .map((entry) => entry.name)
+    .sort();
+  const record = {
+    path: projectDir,
+    name: path.basename(projectDir),
+    repository: remote.status === 0 ? remote.stdout.trim() : null,
+    branch: branch.status === 0 ? branch.stdout.trim() : null,
+    rules: projectRules(projectDir),
+    envFiles,
+    envPolicy: "machine-local; names recorded, contents never copied or committed",
+    registeredAt: new Date().toISOString(),
+  };
+  let registry = [];
+  if (existsSync(PROJECT_REGISTRY)) {
+    try { registry = JSON.parse(readFileSync(PROJECT_REGISTRY, "utf8")); } catch { registry = []; }
+  }
+  registry = Array.isArray(registry) ? registry.filter((item) => item?.path !== projectDir) : [];
+  registry.push(record);
+  mkdirSync(STATE_DIR, { recursive: true });
+  writeFileSync(PROJECT_REGISTRY, `${JSON.stringify(registry, null, 2)}\n`, "utf8");
+  console.log(`Registered project: ${projectDir}`);
+  console.log(`  Repository: ${record.repository || "unknown"}`);
+  console.log(`  Branch:     ${record.branch || "detached"}`);
+  console.log(`  Rules:      ${record.rules.length} project rule file(s)`);
+  console.log(`  Env:        ${record.envFiles.length} machine-local file name(s); contents not copied`);
+  return record;
+}
+
+function cmdBootstrap(flags) {
+  cmdPull({ ...flags, withUpstream: true });
+  registerProject(flags.project);
+  cmdInstallAutoPull(flags);
+  cmdDoctor();
+}
+
 function cmdAutoPull() {
   mkdirSync(STATE_DIR, { recursive: true });
   if (existsSync(AUTOPULL_LOCK)) {
@@ -884,6 +945,19 @@ function cmdDoctor() {
     const present = existsSync(resolvePath(app.detectPath));
     console.log(`  - ${app.id.padEnd(27)} ${present ? "DETECTED" : "not installed"}`);
   }
+
+  console.log("\n[5] PROJECT REGISTRY (machine-local metadata only):");
+  let projects = [];
+  if (existsSync(PROJECT_REGISTRY)) {
+    try { projects = JSON.parse(readFileSync(PROJECT_REGISTRY, "utf8")); } catch { projects = []; }
+  }
+  if (!Array.isArray(projects) || projects.length === 0) {
+    console.log("  - no projects registered (run 'agent-dotfiles bootstrap --project <path>')");
+  } else {
+    for (const project of projects) {
+      console.log(`  - ${project.name || "project"}: ${project.path} (${project.rules?.length || 0} rules, ${project.envFiles?.length || 0} env file names; contents not copied)`);
+    }
+  }
 }
 
 function parseArgs(argv) {
@@ -896,6 +970,7 @@ function parseArgs(argv) {
     skipPull: false,
     message: "",
     only: null,
+    project: null,
     interval: 30,
   };
   for (let i = 0; i < rest.length; i++) {
@@ -907,6 +982,7 @@ function parseArgs(argv) {
     else if (arg === "--skip-pull") flags.skipPull = true;
     else if (arg === "-m" || arg === "--message") flags.message = rest[++i] ?? "";
     else if (arg === "--only") flags.only = rest[++i] ?? null;
+    else if (arg === "--project" || arg === "--path") flags.project = rest[++i] ?? null;
     else if (arg === "--interval") flags.interval = Number(rest[++i] ?? 30);
   }
   return { command, flags };
@@ -917,6 +993,8 @@ function printHelp() {
 
 Usage:
   agent-dotfiles pull [--with-upstream] [--dry-run]   Pull latest Git changes & render local/generated files
+  agent-dotfiles bootstrap --project <path>           One-prompt pull, upstream/local tools, project registry, auto-pull & doctor
+  agent-dotfiles register-project --project <path>    Save project path, branch, repo rules and env-file names (never env contents)
   agent-dotfiles push [-m "msg"] [--dry-run]          Verify safety, render, commit & push to GitHub
   agent-dotfiles render [--dry-run]                   Re-render local & generated files without git pull
   agent-dotfiles upstream [--only <id>] [--force]     Install/update upstream network skills from manifest
@@ -933,6 +1011,12 @@ try {
   switch (command) {
     case "pull":
       cmdPull(flags);
+      break;
+    case "bootstrap":
+      cmdBootstrap(flags);
+      break;
+    case "register-project":
+      registerProject(flags.project);
       break;
     case "push":
       cmdPush(flags);

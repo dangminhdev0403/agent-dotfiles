@@ -21,7 +21,7 @@ Single source of truth để đồng bộ **global rules, modes (`CODE MODE`, `T
 ### 1. Cài trên máy mới bằng đúng 1 prompt
 Copy nguyên câu này gửi cho AI Agent trên máy mới:
 
-> Clone `https://github.com/dangminhdev0403/agent-dotfiles.git` về `~/agent-dotfiles` (hoặc workspace của tôi), đọc `BOOTSTRAP.md` và chạy đồng bộ toàn bộ rules, modes, skills, bật luôn auto-pull cho máy này.
+> Clone `https://github.com/dangminhdev0403/agent-dotfiles.git` về workspace, clone/fetch repo dự án về đúng workspace của tôi, đọc `BOOTSTRAP.md`, rồi chạy `node scripts/sync.mjs bootstrap --project "<đường-dẫn-repo-dự-án>"` để đồng bộ rules/modes/skills, tải tool hỗ trợ, lưu path/branch/env metadata an toàn, bật auto-pull và kiểm tra doctor trong một flow.
 
 ### 2. Cập nhật rule trên máy hiện tại (1 prompt hoặc CLI)
 - **Prompt**: `update rule` hoặc `sync rule`
@@ -30,6 +30,14 @@ Copy nguyên câu này gửi cho AI Agent trên máy mới:
   agent-dotfiles pull                 # Kéo commit mới + re-render local & generated
   agent-dotfiles pull --with-upstream # Kéo luôn các skill upstream còn thiếu từ mạng
   ```
+
+### 2b. Đăng ký thêm project mà không đồng bộ nhầm env
+
+```bash
+agent-dotfiles register-project --project "<đường-dẫn-repo-dự-án>"
+```
+
+Lệnh chỉ lưu path, remote, branch, danh sách `.agents/` rules và tên file `.env*` vào registry machine-local. Nó không đọc/copy secret, token hay nội dung env. Rules của project và rules global được giữ ở hai lớp riêng; khi làm việc trong project, agent phải nạp cả hai.
 
 ### 3. Sửa rule / mode / skill rồi đẩy lên cho mọi máy khác
 - Sửa file trong repo này (`rules/`, `modes/`, `skills/`, `manifest.json`) — **không sửa trực tiếp** `~/.gemini/config/AGENTS.md` hay `~/.codex/AGENTS.md`.

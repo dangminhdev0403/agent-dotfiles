@@ -32,19 +32,19 @@ Read `manifest.json` as the single source of truth:
 
 ### Case 1: New Machine Bootstrap (1 Prompt)
 
-Run from the cloned `agent-dotfiles` directory:
+Run from the cloned `agent-dotfiles` directory (replace the project path with the actual checkout):
 
 ```bash
-node scripts/sync.mjs pull --with-upstream
-node scripts/sync.mjs install-autopull
-node scripts/sync.mjs doctor
+node scripts/sync.mjs bootstrap --project "C:\\Users\\<name>\\Desktop\\workspace\\fullstack-vietSage"
 ```
+
+`bootstrap` performs the complete one-prompt flow: pulls and renders agent-dotfiles, installs missing upstream skills and local companion tools, records the project path/repository/branch and discovered project rule files in the machine-local registry, records only `.env*` file names (never their contents), enables auto-pull, and runs doctor. If the project checkout is not present, clone it first; the command refuses to guess or overwrite a path.
 
 ### Tiếp tục dự án trên máy mới
 
 Nếu prompt có tên repo và nhánh đang làm, clone repo vào workspace hoặc fetch bản clone sẵn có, rồi checkout nhánh đã yêu cầu và thiết lập upstream tương ứng. Kiểm tra commit trên máy mới trùng với nhánh trên GitHub. Đọc `AGENTS.md` của dự án để nạp quy trình riêng của repo.
 
-Máy mới cần Git, Node.js và quyền truy cập các repo. Đăng nhập GitHub khi được yêu cầu. Khôi phục biến môi trường, thông tin đăng nhập và dữ liệu cục bộ từ nguồn lưu riêng của bạn.
+Máy mới cần Git, Node.js và quyền truy cập các repo. Đăng nhập GitHub khi được yêu cầu. Khôi phục biến môi trường, thông tin đăng nhập và dữ liệu cục bộ từ nguồn lưu riêng của bạn. Registry tại `~/.local/state/agent-dotfiles/projects.json` chỉ lưu path, remote, branch, danh sách rule và tên file env; secret/env content luôn là machine-local và không được đồng bộ.
 
 ### Báo cáo sau khi đồng bộ
 
@@ -53,6 +53,7 @@ Then report clearly to the user:
 - Which **Generated** files (`AGENTS.md`, `focused-execution` modes) were compiled for this machine's `$HOME`.
 - Which **Upstream** skills were already present, installed from network, or need manual plugin sign-in/install (e.g., Antigravity Plugins Manager).
 - Whether **auto-pull** is active and whether `~/.local/bin` is in `PATH`.
+- Which project paths are registered and which project-specific `.agents/AGENTS.md` / `.agents/rules/*.md` files were discovered. Project rules remain separate from global rules; the agent loads both layers.
 
 ### Case 2: Existing Machine — `update rule` / `sync rule`
 

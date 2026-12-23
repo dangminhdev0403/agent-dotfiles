@@ -71,3 +71,35 @@ test('fresh machine installs portable rules and skills and detects drift', () =>
     rmSync(fixture, { recursive: true, force: true });
   }
 });
+
+test('register-project stores path and rule/env metadata without env contents', () => {
+  const fixture = mkdtempSync(path.join(os.tmpdir(), 'agent-dotfiles-project-'));
+  const checkout = path.join(fixture, 'repo');
+  const project = path.join(fixture, 'vietsage');
+  const home = path.join(fixture, 'home');
+  try {
+    mkdirSync(checkout);
+    mkdirSync(path.join(project, '.git'), { recursive: true });
+    mkdirSync(path.join(project, '.agents', 'rules'), { recursive: true });
+    writeFileSync(path.join(project, '.agents', 'AGENTS.md'), '# project rules');
+    writeFileSync(path.join(project, '.agents', 'rules', 'zero-waste-validation.md'), '# rules');
+    writeFileSync(path.join(project, '.env.local'), 'SECRET_SHOULD_NOT_BE_READ');
+    for (const entry of ['scripts', 'rules', 'modes', 'skills', 'tools', 'templates', 'manifest.json']) {
+      cpSync(path.join(source, entry), path.join(checkout, entry), { recursive: true });
+    }
+    const invoke = (...args) => spawnSync(process.execPath,
+      [path.join(checkout, 'scripts', 'sync.mjs'), ...args], {
+        cwd: checkout,
+        env: { ...process.env, HOME: home, USERPROFILE: home },
+        encoding: 'utf8', timeout: 60000, windowsHide: true,
+      });
+    const result = invoke('register-project', '--project', project);
+    assert.equal(result.status, 0, result.stderr);
+    const registry = readFileSync(path.join(home, '.local/state/agent-dotfiles/projects.json'), 'utf8');
+    assert.match(registry, /zero-waste-validation\.md/);
+    assert.match(registry, /\.env\.local/);
+    assert.doesNotMatch(registry, /SECRET_SHOULD_NOT_BE_READ/);
+  } finally {
+    rmSync(fixture, { recursive: true, force: true });
+  }
+});
